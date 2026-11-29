@@ -668,7 +668,7 @@
     $('bStart').textContent = T('start'); $('bHow').textContent = T('how'); $('bLang').textContent = T('lang')
     $('howH').textContent = T('howH'); $('howRules').innerHTML = T('rules').map((r) => '<li>' + esc(r) + '</li>').join('')
     $('howNote').textContent = T('howNote'); $('bHowClose').textContent = T('back'); $('lPrivacy').textContent = T('privacy'); $('howCredit').textContent = T('credit')
-    $('bAgain').textContent = T('again'); $('bSave').textContent = T('save'); $('bPost').textContent = T('post')
+    $('bAgain').textContent = T('again'); $('bPost').textContent = T('post')
     $('bootMsg').textContent = T('boot')
   }
   function layoutTitle() {
@@ -745,7 +745,6 @@
     const text = T('shareTxt')(r.score, r.title) + ' ' + T('tags')
     $('bPost').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://tom3games.com/play/dont-open-it/')
   }
-  $('bSave').addEventListener('click', () => { if (window.TM) TM.share('save'); $('card').toBlob((b) => { if (!b) return; const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'dont-open-it.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000) }) })
   $('bPost').addEventListener('click', () => { if (window.TM) TM.share('x') })
 
   // 答案用紙
