@@ -668,7 +668,7 @@
     $('bStart').textContent = T('start'); $('bHow').textContent = T('how'); $('bLang').textContent = T('lang')
     $('howH').textContent = T('howH'); $('howRules').innerHTML = T('rules').map((r) => '<li>' + esc(r) + '</li>').join('')
     $('howNote').textContent = T('howNote'); $('bHowClose').textContent = T('back'); $('lPrivacy').textContent = T('privacy'); $('howCredit').textContent = T('credit')
-    $('bAgain').textContent = T('again'); $('bPost').textContent = T('post')
+    $('bAgain').textContent = T('again'); $('bPost').setAttribute('aria-label', T('post'))
     $('bootMsg').textContent = T('boot')
   }
   function layoutTitle() {
