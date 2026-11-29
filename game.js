@@ -673,7 +673,7 @@
   }
   function layoutTitle() {
     const n = L.note, b = document.querySelector('.tbtns')
-    b.style.top = Math.min(L.H - 130, n.y + n.h * 0.22) + 'px'
+    b.style.top = Math.min(L.H - 130 - (L.H < 720 ? 158 : 0), n.y + n.h * 0.22) + 'px' // 背の低い画面では、スタート画面の広告（横丁が足す）の分をあける
   }
   let titleDemo = 0
   function toTitle() {
