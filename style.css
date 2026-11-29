@@ -5,10 +5,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 body{height:100%;overflow:hidden;color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button,a{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button{border:0;background:none}
-main{position:fixed;inset:0;height:100svh;overflow:hidden;z-index:20}
+main{position:fixed;inset:0;height:100%;overflow:hidden;z-index:20}
 
 /* 机の上（座標は game.js が px で入れる） */
-#stage{position:fixed;inset:0;width:100vw;height:100svh;overflow:hidden;touch-action:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;touch-action:none}
 #bg{position:absolute;background:url(img/desk.webp) center/100% 100% no-repeat}
 #shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(14,16,40,.82) 0,rgba(14,16,40,.5) 11%,rgba(14,16,40,0) 24%),radial-gradient(ellipse 90% 70% at 50% 62%,rgba(14,16,40,0) 55%,rgba(14,16,40,.42) 100%)}
 #dawn{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,170,120,.55),rgba(255,214,170,.18) 30%,rgba(255,240,220,0) 60%);opacity:0;mix-blend-mode:soft-light}
