@@ -121,6 +121,6 @@ setTimeout(function(){if(window.__jsUp)return;var d=document.createElement('div'
 <script src="game.js?v=4"></script>
 <script src="support.js?v=4" data-ja="缶コーヒー" data-en="a can of coffee"></script>
 <script>(function(){var g=document.querySelector('.agRow');if(!g)return;var a=g.firstElementChild,x=g.lastElementChild;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
-<script>(function(){var a=document.getElementById('bStart'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.max(a.offsetHeight,44);if(a.offsetHeight>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
+<script>(function(){var a=document.getElementById('bStart'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.min(Math.max(a.offsetHeight,44),60);if(a.offsetHeight>8){x.style.width=h+'px';x.style.height=h+'px'}}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 </body>
 </html>
