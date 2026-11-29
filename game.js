@@ -665,7 +665,7 @@
   function applyLang() {
     document.documentElement.lang = LANG
     $('t1').textContent = T('title1'); $('t2').textContent = T('title2'); $('tSub').textContent = T('sub')
-    $('bStart').textContent = T('start'); $('bHow').textContent = T('how'); $('bLang').textContent = T('lang')
+    $('bStart').textContent = T('start'); $('bHow').setAttribute('aria-label', T('how')); $('bLang').textContent = T('lang')
     $('howH').textContent = T('howH'); $('howRules').innerHTML = T('rules').map((r) => '<li>' + esc(r) + '</li>').join('')
     $('howNote').textContent = T('howNote'); $('bHowClose').textContent = T('back'); $('lPrivacy').textContent = T('privacy'); $('howCredit').textContent = T('credit')
     $('bAgain').textContent = T('again'); $('bPost').setAttribute('aria-label', T('post'))
