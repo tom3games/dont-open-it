@@ -6,9 +6,24 @@
   const D = window.DN_DATA, $ = (id) => document.getElementById(id)
   const Q = new URLSearchParams(location.search)
   let LANG = 'ja'
-  try { LANG = (Q.get('lang') || localStorage.getItem('dn_lang') || ((navigator.language || 'ja').indexOf('ja') === 0 ? 'ja' : 'en')) === 'en' ? 'en' : 'ja' } catch (e) { }
+  // 言語: ?lang=ko などで固定して開ける。無ければ保存値、無ければ端末の言語（2026-12-02 韓国語版）
+  const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+  try { const q = (Q.get('lang') || '').slice(0, 2), s = localStorage.getItem('dn_lang'), n = (navigator.language || 'ja').toLowerCase(); LANG = LANGS.includes(q) ? q : LANGS.includes(s) ? s : n.indexOf('ja') === 0 ? 'ja' : n.indexOf('ko') === 0 ? 'ko' : 'en' } catch (e) { }
   const T = (k) => D.T[LANG][k]
-  const pickTx = (o) => o[LANG] || o.ja
+  // 韓国語: 文字列の ja は ko.js の辞書で引く（配列の ja は ko.js が .ko を作ってある）
+  const pickTx = (o) => LANG === 'ko' ? (o.ko || (typeof o.ja === 'string' ? (window.DNKO[o.ja] ?? o.en) : o.en)) : (o[LANG] || o.ja)
+  const S3 = (ja, en, ko) => LANG === 'ja' ? ja : LANG === 'ko' ? ko : en
+  // 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+  const LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;flex:none;vertical-align:middle"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+  function langMenu(open) { const m = document.getElementById('langMenu'), b = document.getElementById('bLang'); m.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (!open) return; const r = b.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth; let top = r.bottom + 6; if (top + mh > innerHeight - 4) top = Math.max(4, r.top - mh - 6); m.style.top = Math.round(top) + 'px'; if (r.right - mw < 4) { m.style.left = Math.round(Math.max(4, r.left)) + 'px'; m.style.right = 'auto' } else { m.style.right = Math.max(4, Math.round(innerWidth - r.right)) + 'px'; m.style.left = 'auto' } }
+  function langButton() { document.getElementById('bLang').innerHTML = LANG_ICON + LANG_LABEL[LANG]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === LANG))) }
+  function bindLangMenu(pick) {
+    document.getElementById('bLang').addEventListener('click', e => { e.stopPropagation(); langMenu(document.getElementById('langMenu').hidden) })
+    document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); langMenu(false); pick(b.dataset.l) }))
+    const shut = e => { const m = document.getElementById('langMenu'); if (m.hidden || e.target.closest('#langMenu,#bLang')) return; if (e.type === 'click') langMenu(false); e.preventDefault(); e.stopPropagation() }
+    for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) document.addEventListener(ev, shut, { capture: true, passive: false })
+  }
+
 
   // ---------- 定数 ----------
   const DT = 1 / 60
@@ -470,7 +485,7 @@
   function cardHTML(n, old) {
     const fresh = !shownCards.has(n.uid); shownCards.add(n.uid)
     const a = D.APPS[n.app], ago = Math.round(S.gm - n.gm)
-    const when = ago < 2 ? (LANG === 'ja' ? 'いま' : 'now') : (LANG === 'ja' ? ago + '分前' : ago + 'm ago')
+    const when = ago < 2 ? S3('いま', 'now', '방금') : S3(ago + '分前', ago + 'm ago', ago + '분 전')
     const name = pickTx(a)
     const from = fromOf(n)
     return '<button class="card' + (old ? ' old' : '') + (fresh ? ' new' : '') + '" data-uid="' + n.uid + '"><i style="background:' + a.c + '">' + esc(name[0]) + '</i><span class="c-tx"><span class="c-app"><span>' + esc(name) + '</span><span>' + when + '</span></span>' +
@@ -493,7 +508,7 @@
       const st = stack(), vis = st.slice(0, 3)
       $('cards').innerHTML = S.mode === 'alarm' ? '' : vis.map((n, i) => cardHTML(n, i > 0)).join('')
       const more = st.length - vis.length
-      $('more').textContent = more > 0 && S.mode !== 'alarm' ? (LANG === 'ja' ? 'ほか ' + more + ' 件の通知' : '+' + more + ' more') : ''
+      $('more').textContent = more > 0 && S.mode !== 'alarm' ? S3('ほか ' + more + ' 件の通知', '+' + more + ' more', '외 ' + more + '개의 알림') : ''
       $('alarmUI').hidden = S.mode !== 'alarm'
       $('alarmTxt').textContent = T('alarm')
     }
@@ -579,13 +594,13 @@
         clk.hidden = false
       } else {
         const tx = pickTx(o.n.def)
-        body.innerHTML = '<p class="from">' + esc(fromOf(o.n)) + '</p><p class="bub">' + esc(tx[0]) + '</p><p class="bub me">' + (o.late ? (LANG === 'ja' ? 'ごめん今見た' : 'sorry, just saw this') : (LANG === 'ja' ? 'わかった' : 'got it')) + '</p><p class="truth">' + esc(o.late ? tx[2] : tx[1]) + '</p>'
+        body.innerHTML = '<p class="from">' + esc(fromOf(o.n)) + '</p><p class="bub">' + esc(tx[0]) + '</p><p class="bub me">' + (o.late ? S3('ごめん今見た', 'sorry, just saw this', '미안 이제 봤어') : S3('わかった', 'got it', '알았어')) + '</p><p class="truth">' + esc(o.late ? tx[2] : tx[1]) + '</p>'
         clk.hidden = true
       }
     } else if (o.kind === 'reveal') {
       head.style.background = '#1d2340'; $('ovIcon').textContent = '!'; $('ovApp').textContent = T('unreadN')(o.total)
       body.innerHTML = '<div class="ov-list">' + o.list.map((x) => '<div class="rv' + (x.on ? ' on' : '') + '"><s>' + esc((fromOf(x.n) ? fromOf(x.n) + ' ' : '') + msgOf(x.n)) + '</s><em>' + esc(truthOf(x.n)) + '</em></div>').join('') + '</div>' +
-        (o.list.every((x) => x.on) ? '<p class="ov-sum">' + esc(LANG === 'ja' ? o.total + '件中、大事なのは' + S.stats.realN + '件だけ' : 'Of ' + o.total + ', only ' + S.stats.realN + ' mattered') + '</p>' : '')
+        (o.list.every((x) => x.on) ? '<p class="ov-sum">' + esc(S3(o.total + '件中、大事なのは' + S.stats.realN + '件だけ', 'Of ' + o.total + ', only ' + S.stats.realN + ' mattered', o.total + '개 중 중요한 건 ' + S.stats.realN + '개뿐')) + '</p>' : '')
       clk.hidden = true
     }
   }
@@ -665,7 +680,7 @@
   function applyLang() {
     document.documentElement.lang = LANG
     $('t1').textContent = T('title1'); $('t2').textContent = T('title2'); $('tSub').textContent = T('sub')
-    $('bStart').textContent = T('start'); $('bHow').setAttribute('aria-label', T('how')); $('bLang').textContent = T('lang')
+    $('bStart').textContent = T('start'); $('bHow').setAttribute('aria-label', T('how')); langButton()
     $('howH').textContent = T('howH'); $('howRules').innerHTML = T('rules').map((r) => '<li>' + esc(r) + '</li>').join('')
     $('howNote').textContent = T('howNote'); $('bHowClose').textContent = T('back'); $('lPrivacy').textContent = T('privacy'); $('howCredit').textContent = T('credit')
     $('bAgain').textContent = T('again'); $('bPost').setAttribute('aria-label', T('post'))
@@ -700,7 +715,7 @@
   $('bStart').addEventListener('click', () => { snd('click'); startGame() })
   $('bHow').addEventListener('click', () => { audioInit(); show('how') })
   $('bHowClose').addEventListener('click', () => show('title'))
-  $('bLang').addEventListener('click', () => { LANG = LANG === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('dn_lang', LANG) } catch (e) { } applyLang(); render(true) })
+  bindLangMenu((l) => { LANG = l; try { localStorage.setItem('dn_lang', LANG) } catch (e) { } applyLang(); render(true) })
   $('bAgain').addEventListener('click', () => { if (MODE !== 'result') return; snd('click'); startGame() })
   const bMute = $('bMute')
   let muted = false
@@ -750,8 +765,8 @@
   // 答案用紙
   function drawCard(r) {
     const c = $('card'), g = c.getContext('2d'), W = 720, H = 1080
-    const F = (px, w) => (w || '') + ' ' + px + 'px Yomogi, "Hiragino Sans", sans-serif'
-    const G = (px, w) => (w || '') + ' ' + px + 'px "Hiragino Sans", "Noto Sans JP", sans-serif'
+    const F = (px, w) => (w || '') + ' ' + px + 'px Yomogi, Gaegu, "Hiragino Sans", "Apple SD Gothic Neo", sans-serif'
+    const G = (px, w) => (w || '') + ' ' + px + 'px "Hiragino Sans", "Noto Sans JP", "Gothic A1", "Apple SD Gothic Neo", sans-serif'
     const rnd = rngOf(S.seed)
     g.fillStyle = '#fbf9f2'; g.fillRect(0, 0, W, H)
     // 見出し
@@ -765,7 +780,7 @@
     const red = '#d8372e'
     g.save(); g.translate(560, 120); g.rotate(-0.06)
     g.fillStyle = red; g.font = F(r.score >= 100 ? 108 : 120); g.textAlign = 'center'; g.fillText(String(r.score), 0, 30)
-    g.font = F(36); g.fillText(LANG === 'ja' ? '点' : 'pts', 96, 30)
+    g.font = F(36); g.fillText(S3('点', 'pts', '점'), 96, 30)
     g.strokeStyle = red; g.lineWidth = 5
     for (let k = 0; k < 2; k++) { g.beginPath(); g.ellipse(4 + k * 3, -6, 128 + k * 6, 70 + k * 4, -0.05, 0.3, Math.PI * 2 + 0.1); g.stroke() }
     g.restore()
@@ -826,7 +841,7 @@
     // 下の行
     g.fillStyle = '#555'; g.font = G(17, 600); g.textAlign = 'left'
     g.fillText(fit(g, T('stat')({ slaps: r.st.slaps, opens: r.st.opens, meltTxt: T('meltTxt')(r.st.meltMin), realOk: r.st.realOk, realN: r.st.realN }), W - 80), 40, H - 56)
-    g.textAlign = 'right'; g.fillStyle = '#23285a'; g.font = F(22); g.fillText(LANG === 'ja' ? 'その通知、開くな' : 'Don\'t Open That', W - 40, H - 22)
+    g.textAlign = 'right'; g.fillStyle = '#23285a'; g.font = F(22); g.fillText(S3('その通知、開くな', 'Don\'t Open That', '그 알림, 열지 마'), W - 40, H - 22)
     g.textAlign = 'left'
   }
   function fit(g, s, w) { if (g.measureText(s).width <= w) return s; while (s.length > 1 && g.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…' }
